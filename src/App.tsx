@@ -9,27 +9,52 @@ import { InsightsPage } from './pages/InsightsPage';
 import { LegalPage } from './pages/LegalPage';
 import type { PageRoute } from './data/kiasData';
 
-function normalizePath(rawPath: string): PageRoute {
-  const cleaned = rawPath.replace(/\.html$/i, '').replace(/\/+$/, '') || '/';
-  switch (cleaned) {
-    case '/index':
-    case '/':
-      return '/';
-    case '/services':
-      return '/services';
-    case '/about':
-      return '/about';
-    case '/accreditations':
-      return '/accreditations';
-    case '/insights':
-      return '/insights';
-    case '/privacy':
-      return '/privacy';
-    case '/terms':
-      return '/terms';
-    default:
-      return '/';
+const KNOWN_ROUTES: PageRoute[] = [
+  '/',
+  '/services',
+  '/about',
+  '/accreditations',
+  '/insights',
+  '/privacy',
+  '/terms',
+];
+
+function matchRoute(candidate: string): PageRoute | null {
+  const cleaned = candidate.replace(/\.html$/i, '').replace(/\/+$/, '') || '/';
+  if (cleaned === '/index') return '/';
+  return KNOWN_ROUTES.includes(cleaned as PageRoute) ? (cleaned as PageRoute) : null;
+}
+
+function parseLocation(): { path: PageRoute; section?: string } {
+  const rawHash = window.location.hash.replace(/^#/, '');
+
+  if (rawHash.startsWith('/')) {
+    const parts = rawHash.split('/').filter(Boolean);
+    const routeCandidate = `/${parts[0] || ''}`;
+    const matched = matchRoute(routeCandidate);
+    if (matched) {
+      return {
+        path: matched,
+        section: parts[1] || undefined,
+      };
+    }
+  } else if (rawHash) {
+    // Plain anchor like #industries, #inspection-request, #lifting-equipment
+    const pathFromPathname = matchRoute(window.location.pathname) || '/';
+    return { path: pathFromPathname, section: rawHash };
   }
+
+  // Fallback to pathname (works on Express/local dev when visiting /services directly)
+  const pathFromPathname = matchRoute(window.location.pathname) || '/';
+  return { path: pathFromPathname };
+}
+
+function buildHashUrl(path: PageRoute, section?: string): string {
+  const cleanSection = section?.replace(/^#/, '');
+  if (path === '/') {
+    return cleanSection ? `#${cleanSection}` : '#/';
+  }
+  return cleanSection ? `#${path}/${cleanSection}` : `#${path}`;
 }
 
 const PAGE_TITLES: Record<PageRoute, string> = {
@@ -43,17 +68,17 @@ const PAGE_TITLES: Record<PageRoute, string> = {
 };
 
 export default function App() {
-  const [currentPath, setCurrentPath] = useState<PageRoute>(() =>
-    normalizePath(window.location.pathname)
+  const [routeState, setRouteState] = useState<{ path: PageRoute; section?: string }>(() =>
+    parseLocation()
   );
   const [preselectedService, setPreselectedService] = useState<string>('');
 
-  const scrollToTarget = useCallback((hash?: string) => {
-    if (!hash) {
+  const scrollToTarget = useCallback((section?: string) => {
+    if (!section) {
       window.scrollTo({ top: 0, behavior: 'smooth' });
       return;
     }
-    const cleanId = hash.replace(/^#/, '');
+    const cleanId = section.replace(/^#/, '');
     window.setTimeout(() => {
       const target = document.getElementById(cleanId);
       if (target) {
@@ -67,38 +92,37 @@ export default function App() {
       if (servicePreselect) {
         setPreselectedService(servicePreselect);
       }
-      const nextUrl = hash ? `${path}#${hash.replace(/^#/, '')}` : path;
-      if (window.location.pathname + window.location.hash !== nextUrl) {
-        window.history.pushState({}, '', nextUrl);
+      const nextHash = buildHashUrl(path, hash);
+      if (window.location.hash !== nextHash) {
+        window.location.hash = nextHash;
       }
-      setCurrentPath(path);
+      setRouteState({ path, section: hash?.replace(/^#/, '') });
       scrollToTarget(hash);
     },
     [scrollToTarget]
   );
 
   useEffect(() => {
-    document.title = PAGE_TITLES[currentPath];
-  }, [currentPath]);
+    document.title = PAGE_TITLES[routeState.path];
+  }, [routeState.path]);
 
   useEffect(() => {
-    const initialHash = window.location.hash;
-    if (initialHash) {
-      scrollToTarget(initialHash);
+    if (routeState.section) {
+      scrollToTarget(routeState.section);
     }
 
-    const handlePopState = () => {
-      const nextPath = normalizePath(window.location.pathname);
-      setCurrentPath(nextPath);
-      scrollToTarget(window.location.hash || undefined);
+    const handleHashChange = () => {
+      const parsed = parseLocation();
+      setRouteState(parsed);
+      scrollToTarget(parsed.section);
     };
 
-    window.addEventListener('popstate', handlePopState);
-    return () => window.removeEventListener('popstate', handlePopState);
+    window.addEventListener('hashchange', handleHashChange);
+    return () => window.removeEventListener('hashchange', handleHashChange);
   }, [scrollToTarget]);
 
   const renderPage = () => {
-    switch (currentPath) {
+    switch (routeState.path) {
       case '/services':
         return <ServicesPage onNavigate={navigate} />;
       case '/about':
@@ -119,7 +143,7 @@ export default function App() {
 
   return (
     <div className="min-h-screen flex flex-col bg-[#F7F7F4] text-[#252D35]">
-      <Header currentPath={currentPath} onNavigate={navigate} />
+      <Header currentPath={routeState.path} onNavigate={navigate} />
       <main className="flex-1">{renderPage()}</main>
       <Footer onNavigate={navigate} />
     </div>

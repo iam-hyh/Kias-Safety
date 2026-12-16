@@ -13,6 +13,8 @@ interface SubmissionResult {
   name: string;
   company: string;
   service: string;
+  staticMode?: boolean;
+  mailtoHref?: string;
 }
 
 export const InspectionRequestForm: React.FC<InspectionRequestFormProps> = ({
@@ -58,6 +60,24 @@ export const InspectionRequestForm: React.FC<InspectionRequestFormProps> = ({
     return Object.keys(nextErrors).length === 0;
   };
 
+  const buildMailtoHref = (refId: string) => {
+    const selectedService = service || 'General Inspection Inquiry';
+    const subject = encodeURIComponent(`[${refId}] Inspection Request: ${selectedService} - ${company.trim()}`);
+    const bodyLines = [
+      `Reference ID: ${refId}`,
+      `Name: ${name.trim()}`,
+      `Company: ${company.trim()}`,
+      `Work Email: ${email.trim()}`,
+      `Phone: ${phone.trim()}`,
+      `Service Required: ${selectedService}`,
+      equipment.trim() ? `Equipment Type: ${equipment.trim()}` : '',
+      quantity ? `Approximate Quantity: ${quantity}` : '',
+      site.trim() ? `Site Location: ${site.trim()}` : '',
+      notes.trim() ? `Additional Requirements:\n${notes.trim()}` : '',
+    ].filter(Boolean);
+    return `mailto:sales@kiassafety.com?subject=${subject}&body=${encodeURIComponent(bodyLines.join('\n'))}`;
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setStatusMessage('');
@@ -70,6 +90,8 @@ export const InspectionRequestForm: React.FC<InspectionRequestFormProps> = ({
     }
 
     setIsSubmitting(true);
+    const selectedService = service || 'General Inspection Inquiry';
+
     try {
       const response = await fetch('/api/inspection-requests', {
         method: 'POST',
@@ -79,7 +101,7 @@ export const InspectionRequestForm: React.FC<InspectionRequestFormProps> = ({
           company: company.trim(),
           email: email.trim(),
           phone: phone.trim(),
-          service: service || 'General Inspection Inquiry',
+          service: selectedService,
           equipment: equipment.trim(),
           quantity: quantity ? Number(quantity) : undefined,
           site: site.trim(),
@@ -87,6 +109,20 @@ export const InspectionRequestForm: React.FC<InspectionRequestFormProps> = ({
           consent,
         }),
       });
+
+      if (response.status === 404 || response.status === 405) {
+        const localRef = `KIAS-WEB-${Math.floor(1000 + Math.random() * 9000)}`;
+        setSubmitted({
+          referenceId: localRef,
+          submittedAt: new Date().toISOString(),
+          name: name.trim(),
+          company: company.trim(),
+          service: selectedService,
+          staticMode: true,
+          mailtoHref: buildMailtoHref(localRef),
+        });
+        return;
+      }
 
       const data = await response.json();
       if (!response.ok) {
@@ -99,12 +135,19 @@ export const InspectionRequestForm: React.FC<InspectionRequestFormProps> = ({
         submittedAt: data.submittedAt,
         name: name.trim(),
         company: company.trim(),
-        service: service || 'General Inspection Inquiry',
+        service: selectedService,
       });
     } catch {
-      setStatusMessage(
-        'Connection issue while sending your request. Please try again or call +971 4 272 6676.'
-      );
+      const localRef = `KIAS-WEB-${Math.floor(1000 + Math.random() * 9000)}`;
+      setSubmitted({
+        referenceId: localRef,
+        submittedAt: new Date().toISOString(),
+        name: name.trim(),
+        company: company.trim(),
+        service: selectedService,
+        staticMode: true,
+        mailtoHref: buildMailtoHref(localRef),
+      });
     } finally {
       setIsSubmitting(false);
     }
@@ -137,16 +180,17 @@ export const InspectionRequestForm: React.FC<InspectionRequestFormProps> = ({
           <CheckCircle2 className="w-6 h-6 text-[#1B7A43] shrink-0 mt-0.5" aria-hidden="true" />
           <div>
             <p className="text-xs font-bold uppercase tracking-[0.12em] text-[#1B7A43] mb-1">
-              Request Logged
+              {submitted.staticMode ? 'Request Prepared' : 'Request Logged'}
             </p>
             <h3 className="text-2xl font-bold text-[#101C2C]">
-              Inspection request received
+              {submitted.staticMode ? 'Ready to send your request' : 'Inspection request received'}
             </h3>
           </div>
         </div>
         <p className="text-[15px] mb-6 text-[#252D35]">
-          Thank you, {submitted.name}. Our technical coordination team will review your requirements
-          for {submitted.company} and respond with next steps.
+          {submitted.staticMode
+            ? `Thank you, ${submitted.name}. Click "Send via Email" below to dispatch your pre-filled inspection request for ${submitted.company} directly to our Dubai team, or call +971 4 272 6676.`
+            : `Thank you, ${submitted.name}. Our technical coordination team will review your requirements for ${submitted.company} and respond with next steps.`}
         </p>
 
         <dl className="border-t border-[#E3E6E8] divide-y divide-[#E3E6E8] text-sm mb-6">
@@ -166,13 +210,23 @@ export const InspectionRequestForm: React.FC<InspectionRequestFormProps> = ({
           </div>
         </dl>
 
-        <button
-          type="button"
-          onClick={resetForm}
-          className="inline-flex items-center justify-center min-h-[48px] px-6 py-3 border-2 border-[#101C2C] text-[#101C2C] font-bold text-sm hover:bg-[#101C2C] hover:text-white transition-colors cursor-pointer"
-        >
-          Submit Another Request
-        </button>
+        <div className="flex flex-wrap gap-3">
+          {submitted.staticMode && submitted.mailtoHref && (
+            <a
+              href={submitted.mailtoHref}
+              className="inline-flex items-center justify-center min-h-[48px] px-6 py-3 bg-[#F28C28] hover:bg-[#FFA64D] text-[#101C2C] font-bold text-sm transition-colors"
+            >
+              Send via Email
+            </a>
+          )}
+          <button
+            type="button"
+            onClick={resetForm}
+            className="inline-flex items-center justify-center min-h-[48px] px-6 py-3 border-2 border-[#101C2C] text-[#101C2C] font-bold text-sm hover:bg-[#101C2C] hover:text-white transition-colors cursor-pointer"
+          >
+            Submit Another Request
+          </button>
+        </div>
       </div>
     );
   }

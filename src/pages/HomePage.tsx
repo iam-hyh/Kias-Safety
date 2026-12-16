@@ -11,6 +11,7 @@ import {
 } from '../data/kiasData';
 import { BlueprintVisual } from '../components/BlueprintVisual';
 import { InspectionRequestForm } from '../components/InspectionRequestForm';
+import heroInspectionImg from '../assets/images/kias_hero_inspection_1797417848139.jpg';
 
 interface HomePageProps {
   onNavigate: (path: PageRoute, hash?: string, servicePreselect?: string) => void;
@@ -93,7 +94,7 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate, preselectedServi
             ) : (
               <div className="relative w-full min-h-[380px] aspect-[3/4] lg:aspect-auto lg:h-full overflow-hidden border border-white/12 bg-[#141E2B]">
                 <img
-                  src="/src/assets/images/kias_hero_inspection_1797417848139.jpg"
+                  src={heroInspectionImg}
                   alt="Certified safety inspection engineer in PPE measuring wire rope rigging on a heavy crane hook block at a UAE industrial site"
                   referrerPolicy="no-referrer"
                   onError={() => setHeroImageError(true)}
