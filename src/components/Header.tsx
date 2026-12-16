@@ -1,0 +1,135 @@
+import React, { useState } from 'react';
+import { KiasLogoMark } from './KiasLogo';
+import type { PageRoute } from '../data/kiasData';
+
+interface HeaderProps {
+  currentPath: PageRoute;
+  onNavigate: (path: PageRoute, hash?: string, servicePreselect?: string) => void;
+}
+
+export const Header: React.FC<HeaderProps> = ({ currentPath, onNavigate }) => {
+  const [menuOpen, setMenuOpen] = useState(false);
+
+  const handleLinkClick = (
+    e: React.MouseEvent<HTMLAnchorElement>,
+    path: PageRoute,
+    hash?: string
+  ) => {
+    e.preventDefault();
+    setMenuOpen(false);
+    onNavigate(path, hash);
+  };
+
+  const navItems: { label: string; path: PageRoute; hash?: string; activeMatch: boolean }[] = [
+    { label: 'Services', path: '/services', activeMatch: currentPath === '/services' },
+    { label: 'Industries', path: '/', hash: 'industries', activeMatch: false },
+    { label: 'About KIAS', path: '/about', activeMatch: currentPath === '/about' },
+    {
+      label: 'Accreditations',
+      path: '/accreditations',
+      activeMatch: currentPath === '/accreditations',
+    },
+    { label: 'Insights', path: '/insights', activeMatch: currentPath === '/insights' },
+  ];
+
+  return (
+    <header className="fixed top-0 left-0 right-0 z-50 bg-[#101C2C]/96 backdrop-blur-sm text-white border-b border-white/10">
+      <div className="max-w-[1200px] mx-auto px-6 h-[72px] flex items-center justify-between gap-8">
+        {/* Zone 1: Single-line Brand Wordmark */}
+        <a
+          href="/"
+          onClick={(e) => handleLinkClick(e, '/')}
+          className="flex items-center gap-3.5 text-white no-underline whitespace-nowrap shrink-0"
+          aria-label="KIAS Safety Consultancy home"
+        >
+          <span
+            className="w-11 h-11 bg-[#111A26] rounded-[10px] flex items-center justify-center border border-white/12 shrink-0"
+            aria-hidden="true"
+          >
+            <KiasLogoMark className="w-8 h-8" />
+          </span>
+          <span className="text-[21px] font-extrabold tracking-[0.01em] whitespace-nowrap shrink-0">
+            KIAS
+          </span>
+        </a>
+
+        {/* Zone 2: 5 concise single-line nav links */}
+        <nav aria-label="Main navigation" className="hidden lg:block">
+          <ul className="flex items-center gap-7 list-none m-0 p-0">
+            {navItems.map((item) => (
+              <li key={item.label}>
+                <a
+                  href={item.hash ? `${item.path}#${item.hash}` : item.path}
+                  onClick={(e) => handleLinkClick(e, item.path, item.hash)}
+                  aria-current={item.activeMatch ? 'page' : undefined}
+                  className={`text-sm font-semibold whitespace-nowrap shrink-0 pb-1 transition-colors duration-150 ${
+                    item.activeMatch
+                      ? 'text-[#F28C28] border-b-2 border-[#F28C28]'
+                      : 'text-[#E6EAEE] hover:text-[#F28C28]'
+                  }`}
+                >
+                  {item.label}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+
+        {/* Zone 3: 1 Primary CTA + Mobile Menu Toggle */}
+        <div className="flex items-center gap-4 shrink-0">
+          <a
+            href="/#inspection-request"
+            onClick={(e) => handleLinkClick(e, '/', 'inspection-request')}
+            className="hidden sm:inline-flex items-center justify-center min-h-[44px] px-4 py-2 bg-[#F28C28] hover:bg-[#FFA64D] text-[#101C2C] text-sm font-bold whitespace-nowrap shrink-0 transition-colors duration-150"
+          >
+            Request an Inspection
+          </a>
+          <button
+            type="button"
+            onClick={() => setMenuOpen((prev) => !prev)}
+            aria-expanded={menuOpen}
+            aria-controls="mobile-nav"
+            className="lg:hidden min-h-[44px] min-w-[44px] px-3 text-sm font-bold text-white border border-white/20 hover:border-[#F28C28] transition-colors cursor-pointer"
+          >
+            {menuOpen ? 'Close' : 'Menu'}
+          </button>
+        </div>
+      </div>
+
+      {/* Mobile Drawer */}
+      {menuOpen && (
+        <nav
+          id="mobile-nav"
+          aria-label="Mobile navigation"
+          className="lg:hidden bg-[#101C2C] border-t border-white/10 px-6 py-4"
+        >
+          <ul className="flex flex-col list-none m-0 p-0">
+            {navItems.map((item) => (
+              <li key={item.label}>
+                <a
+                  href={item.hash ? `${item.path}#${item.hash}` : item.path}
+                  onClick={(e) => handleLinkClick(e, item.path, item.hash)}
+                  aria-current={item.activeMatch ? 'page' : undefined}
+                  className={`block py-3.5 text-base font-semibold border-b border-white/10 ${
+                    item.activeMatch ? 'text-[#F28C28]' : 'text-[#E6EAEE]'
+                  }`}
+                >
+                  {item.label}
+                </a>
+              </li>
+            ))}
+            <li className="pt-4">
+              <a
+                href="/#inspection-request"
+                onClick={(e) => handleLinkClick(e, '/', 'inspection-request')}
+                className="flex items-center justify-center w-full min-h-[48px] bg-[#F28C28] text-[#101C2C] font-bold text-sm"
+              >
+                Request an Inspection
+              </a>
+            </li>
+          </ul>
+        </nav>
+      )}
+    </header>
+  );
+};

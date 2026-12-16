@@ -1,0 +1,239 @@
+import React from 'react';
+import { Scale, ShieldCheck, FileText, ArrowRight } from 'lucide-react';
+import { CONTACT_INFO, type PageRoute } from '../data/kiasData';
+import { BlueprintVisual } from '../components/BlueprintVisual';
+
+interface AboutPageProps {
+  onNavigate: (path: PageRoute, hash?: string) => void;
+}
+
+export const AboutPage: React.FC<AboutPageProps> = ({ onNavigate }) => {
+  return (
+    <>
+      {/* Hero */}
+      <section className="bg-[#101C2C] text-white pt-36 pb-20 lg:pt-40 lg:pb-24">
+        <div className="max-w-[1200px] mx-auto px-6">
+          <p className="text-sm text-[#A9B3BE] mb-5">
+            <a
+              href="/"
+              onClick={(e) => {
+                e.preventDefault();
+                onNavigate('/');
+              }}
+              className="hover:text-white transition-colors"
+            >
+              Home
+            </a>{' '}
+            / About KIAS
+          </p>
+          <p className="text-xs font-bold tracking-[0.14em] uppercase text-[#F28C28] mb-3">
+            About KIAS
+          </p>
+          <h1 className="text-[clamp(2.25rem,4.5vw,3.5rem)] font-extrabold text-white mb-6 max-w-[820px]">
+            Independent inspection built on technical rigor and clear reporting.
+          </h1>
+          <p className="text-lg text-[#C9D0D7] max-w-[680px] mb-9">
+            KIAS Safety Consultancy is a Dubai-based third-party inspection, testing,
+            certification, auditing, and training company serving industrial and construction
+            businesses across the UAE.
+          </p>
+          <div className="flex flex-wrap gap-3.5">
+            <a
+              href="/#inspection-request"
+              onClick={(e) => {
+                e.preventDefault();
+                onNavigate('/', 'inspection-request');
+              }}
+              className="inline-flex items-center justify-center min-h-[48px] px-6 py-3 bg-[#F28C28] hover:bg-[#FFA64D] text-[#101C2C] font-bold text-[15px] transition-colors"
+            >
+              Request an Inspection
+            </a>
+            <a
+              href="/services"
+              onClick={(e) => {
+                e.preventDefault();
+                onNavigate('/services');
+              }}
+              className="inline-flex items-center justify-center min-h-[48px] px-6 py-3 border-2 border-white/80 text-white hover:border-[#F28C28] hover:text-[#F28C28] font-bold text-[15px] transition-colors"
+            >
+              Explore Our Services
+            </a>
+          </div>
+        </div>
+      </section>
+
+      {/* Who we are */}
+      <section className="py-24 bg-white">
+        <div className="max-w-[1200px] mx-auto px-6 grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-stretch">
+          <div className="lg:col-span-6 flex">
+            <BlueprintVisual
+              variant="about"
+              caption="Deira, Dubai Headquarters · Serving industrial & construction sites across the UAE"
+              className="w-full min-h-[300px] lg:h-full"
+            />
+          </div>
+
+          <div className="lg:col-span-6 flex flex-col justify-center">
+            <p className="text-xs font-bold tracking-[0.14em] uppercase text-[#64707D] mb-3">
+              Who we are
+            </p>
+            <h2 className="text-[clamp(1.75rem,3.4vw,2.5rem)] font-bold text-[#101C2C] mb-5">
+              Professional inspection practice, responsive service, and clear reporting.
+            </h2>
+            <p className="text-[17px] text-[#252D35] mb-8">
+              KIAS Safety Consultancy focuses on professional inspection practices, customer
+              responsiveness, and clear technical reporting to help clients make informed decisions
+              about equipment condition and workplace safety.
+            </p>
+
+            <ul className="border-t border-[#E3E6E8] divide-y divide-[#E3E6E8] list-none p-0">
+              <li className="py-4 flex justify-between gap-4 font-semibold text-[#101C2C]">
+                <span>Headquarters</span>
+                <span>{CONTACT_INFO.location}</span>
+              </li>
+              <li className="py-4 flex justify-between gap-4 font-semibold text-[#101C2C]">
+                <span>Service area</span>
+                <span>{CONTACT_INFO.coverage}</span>
+              </li>
+              <li className="py-4 flex justify-between gap-4 font-semibold text-[#101C2C]">
+                <span>Clients</span>
+                <span className="text-right">Industrial and construction businesses</span>
+              </li>
+              <li className="py-4 flex justify-between gap-4 font-semibold text-[#101C2C]">
+                <span>Inspection model</span>
+                <span className="text-right">Independent third-party assessment</span>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      {/* Three Principles */}
+      <section className="py-24 bg-[#F7F7F4]">
+        <div className="max-w-[1200px] mx-auto px-6">
+          <div className="max-w-[720px] mb-14">
+            <p className="text-xs font-bold tracking-[0.14em] uppercase text-[#64707D] mb-3">
+              How we work
+            </p>
+            <h2 className="text-[clamp(1.75rem,3.4vw,2.5rem)] font-bold text-[#101C2C]">
+              Three principles behind every inspection.
+            </h2>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div className="bg-white border border-[#E3E6E8] p-7 flex flex-col">
+              <div className="w-10 h-10 flex items-center justify-center bg-[#F28C28]/12 border border-[#F28C28]/35 text-[#F28C28] mb-6">
+                <Scale className="w-5 h-5" aria-hidden="true" />
+              </div>
+              <h3 className="text-xl font-bold text-[#101C2C] mb-2.5">Independent Approach</h3>
+              <p className="text-[15px] text-[#252D35]">
+                Inspection findings should reflect the actual condition of the equipment and be
+                documented objectively.
+              </p>
+            </div>
+
+            <div className="bg-white border border-[#E3E6E8] p-7 flex flex-col">
+              <div className="w-10 h-10 flex items-center justify-center bg-[#F28C28]/12 border border-[#F28C28]/35 text-[#F28C28] mb-6">
+                <ShieldCheck className="w-5 h-5" aria-hidden="true" />
+              </div>
+              <h3 className="text-xl font-bold text-[#101C2C] mb-2.5">Qualified Technical Team</h3>
+              <p className="text-[15px] text-[#252D35]">
+                Qualified professionals with relevant technical expertise in mechanical and
+                electrical inspection activities.
+              </p>
+            </div>
+
+            <div className="bg-white border border-[#E3E6E8] p-7 flex flex-col">
+              <div className="w-10 h-10 flex items-center justify-center bg-[#F28C28]/12 border border-[#F28C28]/35 text-[#F28C28] mb-6">
+                <FileText className="w-5 h-5" aria-hidden="true" />
+              </div>
+              <h3 className="text-xl font-bold text-[#101C2C] mb-2.5">
+                Clear, Actionable Reporting
+              </h3>
+              <p className="text-[15px] text-[#252D35]">
+                Reports that help customers understand findings, recommendations, and potential
+                corrective actions.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Credentials & Scope */}
+      <section className="py-24 bg-white border-t border-[#E3E6E8]">
+        <div className="max-w-[1200px] mx-auto px-6 grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
+          <div className="lg:col-span-6">
+            <p className="text-xs font-bold tracking-[0.14em] uppercase text-[#64707D] mb-3">
+              Credentials
+            </p>
+            <h2 className="text-[clamp(1.75rem,3.4vw,2.5rem)] font-bold text-[#101C2C] mb-5">
+              Accreditation and scope.
+            </h2>
+            <p className="text-[17px] text-[#252D35] mb-6">
+              KIAS publishes only confirmed accreditation status, scope, and validity dates. Full
+              details and regulatory references are maintained on our dedicated accreditations page.
+            </p>
+            <a
+              href="/accreditations"
+              onClick={(e) => {
+                e.preventDefault();
+                onNavigate('/accreditations');
+              }}
+              className="inline-flex items-center gap-2 font-bold text-[#101C2C] hover:text-[#F28C28] transition-colors"
+            >
+              View Accreditations &amp; Scope <ArrowRight className="w-4 h-4" aria-hidden="true" />
+            </a>
+          </div>
+
+          <div className="lg:col-span-6 border border-[#E3E6E8] bg-[#F7F7F4] p-8">
+            <p className="text-xs font-bold tracking-[0.14em] uppercase text-[#64707D] mb-3">
+              Governance &amp; verification
+            </p>
+            <ul className="divide-y divide-[#E3E6E8] text-[15px] text-[#252D35] list-none p-0">
+              <li className="py-3.5">
+                Official accreditation bodies, reference numbers, and validity schedules are
+                published upon verification.
+              </li>
+              <li className="py-3.5">
+                Technical inspector qualifications and scope assignments are matched per equipment
+                category prior to dispatch.
+              </li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      {/* CTA */}
+      <section className="bg-[#101C2C] text-[#C9D0D7] py-20">
+        <div className="max-w-[1200px] mx-auto px-6 flex flex-wrap justify-between items-center gap-8">
+          <div>
+            <p className="text-xs font-bold tracking-[0.14em] uppercase text-[#A9B3BE] mb-2">
+              Get started
+            </p>
+            <h2 className="text-[clamp(1.75rem,3.4vw,2.5rem)] font-bold text-white">
+              Have equipment that needs inspection? Let&apos;s get started.
+            </h2>
+          </div>
+          <div className="flex flex-wrap gap-3.5">
+            <a
+              href="/#inspection-request"
+              onClick={(e) => {
+                e.preventDefault();
+                onNavigate('/', 'inspection-request');
+              }}
+              className="inline-flex items-center justify-center min-h-[48px] px-6 py-3 bg-[#F28C28] hover:bg-[#FFA64D] text-[#101C2C] font-bold text-[15px] transition-colors"
+            >
+              Request an Inspection
+            </a>
+            <a
+              href={CONTACT_INFO.phoneHref}
+              className="inline-flex items-center justify-center min-h-[48px] px-6 py-3 border-2 border-white text-white hover:border-[#F28C28] hover:text-[#F28C28] font-bold text-[15px] transition-colors"
+            >
+              Call Our Team
+            </a>
+          </div>
+        </div>
+      </section>
+    </>
+  );
+};

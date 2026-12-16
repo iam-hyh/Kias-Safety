@@ -1,0 +1,79 @@
+@import "tailwindcss";
+
+:root {
+  --navy: #101C2C;
+  --navy-surface: #1B2433;
+  --navy-deep: #0B1422;
+  --graphite: #252D35;
+  --warm: #F7F7F4;
+  --white: #FFFFFF;
+  --orange: #F28C28;
+  --orange-hover: #FFA64D;
+  --steel: #64707D;
+  --steel-light: #A9B3BE;
+  --border: #E3E6E8;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 88px;
+  }
+
+  body {
+    font-family: "Manrope", system-ui, -apple-system, sans-serif;
+    color: var(--graphite);
+    background-color: var(--warm);
+    line-height: 1.6;
+    font-size: 16px;
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  h1, h2, h3, h4 {
+    color: var(--navy);
+    line-height: 1.15;
+    letter-spacing: -0.015em;
+    text-wrap: balance;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--orange);
+    outline-offset: 3px;
+  }
+}
+
+.blueprint-frame {
+  position: relative;
+  overflow: hidden;
+  background-image:
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.04) 0 1px, transparent 1px 44px),
+    repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.04) 0 1px, transparent 1px 44px),
+    linear-gradient(135deg, #2B3644 0%, #141E2B 100%);
+}
+
+.blueprint-frame::after {
+  content: "";
+  position: absolute;
+  right: 16px;
+  top: 16px;
+  width: 24px;
+  height: 24px;
+  border-right: 1.5px solid rgba(242, 140, 40, 0.75);
+  border-top: 1.5px solid rgba(242, 140, 40, 0.75);
+  pointer-events: none;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *, *::before, *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}
