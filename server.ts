@@ -76,7 +76,10 @@ async function startServer() {
     }
 
     sequenceCounter += 1;
-    const referenceId = `KIAS-REQ-${sequenceCounter}`;
+    const referenceId =
+      typeof body.referenceId === 'string' && /^KIAS-REQ-\d{4,6}$/.test(body.referenceId.trim())
+        ? body.referenceId.trim()
+        : `KIAS-REQ-${sequenceCounter}`;
     const submittedAt = new Date().toISOString();
 
     const record: InspectionRequestRecord = {

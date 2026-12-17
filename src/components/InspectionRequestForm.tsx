@@ -1,6 +1,8 @@
 import React, { useEffect, useState } from 'react';
-import { CheckCircle2, AlertCircle } from 'lucide-react';
+import { CheckCircle2, AlertCircle, MessageCircle } from 'lucide-react';
 import { SERVICES, type PageRoute } from '../data/kiasData';
+
+const WHATSAPP_NUMBER = '971501667112';
 
 interface InspectionRequestFormProps {
   preselectedService?: string;
@@ -13,8 +15,8 @@ interface SubmissionResult {
   name: string;
   company: string;
   service: string;
-  staticMode?: boolean;
-  mailtoHref?: string;
+  whatsappUrl: string;
+  mailtoHref: string;
 }
 
 export const InspectionRequestForm: React.FC<InspectionRequestFormProps> = ({
@@ -34,7 +36,6 @@ export const InspectionRequestForm: React.FC<InspectionRequestFormProps> = ({
 
   const [errors, setErrors] = useState<Record<string, boolean>>({});
   const [statusMessage, setStatusMessage] = useState('');
-  const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState<SubmissionResult | null>(null);
 
   useEffect(() => {
@@ -60,11 +61,9 @@ export const InspectionRequestForm: React.FC<InspectionRequestFormProps> = ({
     return Object.keys(nextErrors).length === 0;
   };
 
-  const buildMailtoHref = (refId: string) => {
-    const selectedService = service || 'General Inspection Inquiry';
-    const subject = encodeURIComponent(`[${refId}] Inspection Request: ${selectedService} - ${company.trim()}`);
-    const bodyLines = [
-      `Reference ID: ${refId}`,
+  const buildSummaryLines = (refId: string, selectedService: string) =>
+    [
+      `Reference: ${refId}`,
       `Name: ${name.trim()}`,
       `Company: ${company.trim()}`,
       `Work Email: ${email.trim()}`,
@@ -73,12 +72,26 @@ export const InspectionRequestForm: React.FC<InspectionRequestFormProps> = ({
       equipment.trim() ? `Equipment Type: ${equipment.trim()}` : '',
       quantity ? `Approximate Quantity: ${quantity}` : '',
       site.trim() ? `Site Location: ${site.trim()}` : '',
-      notes.trim() ? `Additional Requirements:\n${notes.trim()}` : '',
+      notes.trim() ? `Additional Requirements: ${notes.trim()}` : '',
     ].filter(Boolean);
-    return `mailto:sales@kiassafety.com?subject=${subject}&body=${encodeURIComponent(bodyLines.join('\n'))}`;
+
+  const buildWhatsAppUrl = (refId: string, selectedService: string) => {
+    const text = [
+      '*New Inspection Request — KIAS Safety Consultancy*',
+      ...buildSummaryLines(refId, selectedService),
+    ].join('\n');
+    return `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(text)}`;
   };
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const buildMailtoHref = (refId: string, selectedService: string) => {
+    const subject = encodeURIComponent(
+      `[${refId}] Inspection Request: ${selectedService} - ${company.trim()}`
+    );
+    const body = encodeURIComponent(buildSummaryLines(refId, selectedService).join('\n'));
+    return `mailto:sales@kiassafety.com?subject=${subject}&body=${body}`;
+  };
+
+  const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     setStatusMessage('');
 
@@ -89,68 +102,52 @@ export const InspectionRequestForm: React.FC<InspectionRequestFormProps> = ({
       return;
     }
 
-    setIsSubmitting(true);
     const selectedService = service || 'General Inspection Inquiry';
+    const refId = `KIAS-REQ-${Math.floor(1000 + Math.random() * 9000)}`;
+    const submittedAt = new Date().toISOString();
+    const whatsappUrl = buildWhatsAppUrl(refId, selectedService);
+    const mailtoHref = buildMailtoHref(refId, selectedService);
 
-    try {
-      const response = await fetch('/api/inspection-requests', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          name: name.trim(),
-          company: company.trim(),
-          email: email.trim(),
-          phone: phone.trim(),
-          service: selectedService,
-          equipment: equipment.trim(),
-          quantity: quantity ? Number(quantity) : undefined,
-          site: site.trim(),
-          notes: notes.trim(),
-          consent,
-        }),
-      });
+    // Launch WhatsApp synchronously inside the user submit gesture without window.open
+    const anchor = document.createElement('a');
+    anchor.href = whatsappUrl;
+    anchor.target = '_blank';
+    anchor.rel = 'noopener noreferrer';
+    document.body.appendChild(anchor);
+    anchor.click();
+    document.body.removeChild(anchor);
 
-      if (response.status === 404 || response.status === 405) {
-        const localRef = `KIAS-WEB-${Math.floor(1000 + Math.random() * 9000)}`;
-        setSubmitted({
-          referenceId: localRef,
-          submittedAt: new Date().toISOString(),
-          name: name.trim(),
-          company: company.trim(),
-          service: selectedService,
-          staticMode: true,
-          mailtoHref: buildMailtoHref(localRef),
-        });
-        return;
-      }
-
-      const data = await response.json();
-      if (!response.ok) {
-        setStatusMessage(data.error || 'Unable to submit request. Please review your details.');
-        return;
-      }
-
-      setSubmitted({
-        referenceId: data.referenceId,
-        submittedAt: data.submittedAt,
+    // Log request in background when backend server is available
+    fetch('/api/inspection-requests', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      keepalive: true,
+      body: JSON.stringify({
+        referenceId: refId,
         name: name.trim(),
         company: company.trim(),
+        email: email.trim(),
+        phone: phone.trim(),
         service: selectedService,
-      });
-    } catch {
-      const localRef = `KIAS-WEB-${Math.floor(1000 + Math.random() * 9000)}`;
-      setSubmitted({
-        referenceId: localRef,
-        submittedAt: new Date().toISOString(),
-        name: name.trim(),
-        company: company.trim(),
-        service: selectedService,
-        staticMode: true,
-        mailtoHref: buildMailtoHref(localRef),
-      });
-    } finally {
-      setIsSubmitting(false);
-    }
+        equipment: equipment.trim(),
+        quantity: quantity ? Number(quantity) : undefined,
+        site: site.trim(),
+        notes: notes.trim(),
+        consent,
+      }),
+    }).catch(() => {
+      // Static hosting (GitHub Pages) does not run the Express backend; WhatsApp handles delivery.
+    });
+
+    setSubmitted({
+      referenceId: refId,
+      submittedAt,
+      name: name.trim(),
+      company: company.trim(),
+      service: selectedService,
+      whatsappUrl,
+      mailtoHref,
+    });
   };
 
   const resetForm = () => {
@@ -180,17 +177,17 @@ export const InspectionRequestForm: React.FC<InspectionRequestFormProps> = ({
           <CheckCircle2 className="w-6 h-6 text-[#1B7A43] shrink-0 mt-0.5" aria-hidden="true" />
           <div>
             <p className="text-xs font-bold uppercase tracking-[0.12em] text-[#1B7A43] mb-1">
-              {submitted.staticMode ? 'Request Prepared' : 'Request Logged'}
+              WhatsApp Message Ready
             </p>
             <h3 className="text-2xl font-bold text-[#101C2C]">
-              {submitted.staticMode ? 'Ready to send your request' : 'Inspection request received'}
+              Inspection request prepared for WhatsApp
             </h3>
           </div>
         </div>
         <p className="text-[15px] mb-6 text-[#252D35]">
-          {submitted.staticMode
-            ? `Thank you, ${submitted.name}. Click "Send via Email" below to dispatch your pre-filled inspection request for ${submitted.company} directly to our Dubai team, or call +971 4 272 6676.`
-            : `Thank you, ${submitted.name}. Our technical coordination team will review your requirements for ${submitted.company} and respond with next steps.`}
+          Thank you, {submitted.name}. Your inspection request for {submitted.company} has been
+          formatted for WhatsApp (+971 50 166 7112). If WhatsApp did not open automatically, click
+          the button below to send the message.
         </p>
 
         <dl className="border-t border-[#E3E6E8] divide-y divide-[#E3E6E8] text-sm mb-6">
@@ -203,28 +200,35 @@ export const InspectionRequestForm: React.FC<InspectionRequestFormProps> = ({
             <dd className="font-semibold text-[#101C2C] text-right">{submitted.service}</dd>
           </div>
           <div className="py-3 flex justify-between gap-4">
-            <dt className="text-[#64707D] font-semibold">Logged at</dt>
+            <dt className="text-[#64707D] font-semibold">WhatsApp recipient</dt>
             <dd className="font-semibold text-[#101C2C] tabular-nums text-right">
-              {new Date(submitted.submittedAt).toLocaleString()}
+              +971 50 166 7112
             </dd>
           </div>
         </dl>
 
         <div className="flex flex-wrap gap-3">
-          {submitted.staticMode && submitted.mailtoHref && (
-            <a
-              href={submitted.mailtoHref}
-              className="inline-flex items-center justify-center min-h-[48px] px-6 py-3 bg-[#F28C28] hover:bg-[#FFA64D] text-[#101C2C] font-bold text-sm transition-colors"
-            >
-              Send via Email
-            </a>
-          )}
+          <a
+            href={submitted.whatsappUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center justify-center gap-2 min-h-[48px] px-6 py-3 bg-[#F28C28] hover:bg-[#FFA64D] text-[#101C2C] font-bold text-sm transition-colors"
+          >
+            <MessageCircle className="w-4 h-4" aria-hidden="true" />
+            Send WhatsApp Message
+          </a>
+          <a
+            href={submitted.mailtoHref}
+            className="inline-flex items-center justify-center min-h-[48px] px-5 py-3 border-2 border-[#E3E6E8] hover:border-[#101C2C] text-[#101C2C] font-bold text-sm transition-colors"
+          >
+            Send via Email
+          </a>
           <button
             type="button"
             onClick={resetForm}
-            className="inline-flex items-center justify-center min-h-[48px] px-6 py-3 border-2 border-[#101C2C] text-[#101C2C] font-bold text-sm hover:bg-[#101C2C] hover:text-white transition-colors cursor-pointer"
+            className="inline-flex items-center justify-center min-h-[48px] px-5 py-3 border-2 border-[#101C2C] text-[#101C2C] font-bold text-sm hover:bg-[#101C2C] hover:text-white transition-colors cursor-pointer"
           >
-            Submit Another Request
+            New Request
           </button>
         </div>
       </div>
@@ -436,10 +440,9 @@ export const InspectionRequestForm: React.FC<InspectionRequestFormProps> = ({
       <div className="mt-6">
         <button
           type="submit"
-          disabled={isSubmitting}
-          className="inline-flex items-center justify-center min-h-[48px] px-6 py-3 bg-[#F28C28] hover:bg-[#FFA64D] disabled:opacity-60 text-[#101C2C] font-bold text-[15px] transition-colors cursor-pointer"
+          className="inline-flex items-center justify-center min-h-[48px] px-6 py-3 bg-[#F28C28] hover:bg-[#FFA64D] text-[#101C2C] font-bold text-[15px] transition-colors cursor-pointer"
         >
-          {isSubmitting ? 'Submitting Request...' : 'Request an Inspection'}
+          Request an Inspection
         </button>
       </div>
 

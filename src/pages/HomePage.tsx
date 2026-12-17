@@ -11,8 +11,10 @@ import {
 } from '../data/kiasData';
 import { BlueprintVisual } from '../components/BlueprintVisual';
 import { ServiceImage } from '../components/ServiceImage';
+import { IndustryImage } from '../components/IndustryImage';
 import { InspectionRequestForm } from '../components/InspectionRequestForm';
 import heroInspectionImg from '../assets/images/kias_hero_inspection_1797417848139.jpg';
+import spotlightLiftingImg from '../assets/images/spotlight_lifting_inspection_1797495841309.jpg';
 
 interface HomePageProps {
   onNavigate: (path: PageRoute, hash?: string, servicePreselect?: string) => void;
@@ -21,6 +23,7 @@ interface HomePageProps {
 
 export const HomePage: React.FC<HomePageProps> = ({ onNavigate, preselectedService }) => {
   const [heroImageError, setHeroImageError] = useState(false);
+  const [spotlightImageError, setSpotlightImageError] = useState(false);
 
   return (
     <>
@@ -220,11 +223,32 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate, preselectedServi
       <section className="bg-[#101C2C] text-[#C9D0D7] py-24">
         <div className="max-w-[1200px] mx-auto px-6 grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-stretch">
           <div className="lg:col-span-6 flex">
-            <BlueprintVisual
-              variant="spotlight"
-              caption="Thorough inspection & load assessment documentation"
-              className="w-full min-h-[300px] lg:h-full"
-            />
+            {spotlightImageError ? (
+              <BlueprintVisual
+                variant="spotlight"
+                caption="Thorough inspection & load assessment documentation"
+                className="w-full min-h-[300px] lg:h-full"
+              />
+            ) : (
+              <div className="relative w-full min-h-[300px] aspect-[4/3] lg:aspect-auto lg:h-full overflow-hidden border border-white/12 bg-[#141E2B]">
+                <img
+                  src={spotlightLiftingImg}
+                  alt="Male safety inspection engineer with clipboard checking crane lattice boom, wire rope sheaves, and hook block at a UAE industrial site"
+                  referrerPolicy="no-referrer"
+                  onError={() => setSpotlightImageError(true)}
+                  className="w-full h-full object-cover object-center"
+                />
+                <div
+                  className="pointer-events-none absolute right-4 top-4 w-6 h-6 border-r-[1.5px] border-t-[1.5px] border-[#F28C28]/85"
+                  aria-hidden="true"
+                />
+                <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#101C2C]/90 via-[#101C2C]/55 to-transparent pt-14 pb-4 px-5">
+                  <p className="text-xs font-semibold tracking-wide text-[#E6EAEE]">
+                    Thorough inspection &amp; load assessment documentation
+                  </p>
+                </div>
+              </div>
+            )}
           </div>
           <div className="lg:col-span-6 flex flex-col justify-center">
             <p className="text-xs font-bold tracking-[0.14em] uppercase text-[#A9B3BE] mb-3">
@@ -391,7 +415,11 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate, preselectedServi
                 key={industry.id}
                 className="bg-white border border-[#E3E6E8] flex flex-col overflow-hidden"
               >
-                <BlueprintVisual variant={industry.visual} className="aspect-[4/3]" />
+                <IndustryImage
+                  industryId={industry.id}
+                  visual={industry.visual}
+                  className="aspect-[4/3]"
+                />
                 <div className="p-4 flex-1 flex flex-col">
                   <h3 className="text-[15px] font-bold text-[#101C2C] mb-1.5">{industry.title}</h3>
                   <p className="text-[13px] text-[#252D35] leading-relaxed">
