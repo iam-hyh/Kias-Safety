@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { INSIGHTS, type PageRoute } from '../data/kiasData';
 import { RevealBlock, TextReveal } from '../components/Reveal';
+import { InsightImage } from '../components/InsightImage';
 
 interface InsightsPageProps {
   onNavigate: (path: PageRoute, hash?: string, servicePreselect?: string) => void;
@@ -87,21 +88,28 @@ export const InsightsPage: React.FC<InsightsPageProps> = ({ onNavigate }) => {
               <RevealBlock key={article.slug} delay={idx * 70}>
                 <article
                   id={article.slug}
-                  className="bg-white border border-[#E3E6E8] hover:border-[#101C2C] p-8 sm:p-10 transition-colors duration-200"
+                  className="group bg-white border border-[#E3E6E8] hover:border-[#101C2C] overflow-hidden transition-colors duration-200"
                 >
-                  <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.1em] text-[#64707D] mb-3">
-                    <span>{article.category}</span>
-                    <span aria-hidden="true">·</span>
-                    <span>{article.readTime}</span>
-                  </div>
-                  <TextReveal>
-                    <h2 className="text-[clamp(1.5rem,2.8vw,2.1rem)] font-bold text-[#101C2C] mb-4 max-w-[820px]">
-                      {article.title}
-                    </h2>
-                  </TextReveal>
-                  <p className="text-[17px] text-[#252D35] max-w-[760px] mb-8 font-medium">
-                    {article.summary}
-                  </p>
+                  <InsightImage
+                    slug={article.slug}
+                    mode="banner"
+                    caption={`${article.category} · ${article.readTime}`}
+                    className="w-full h-[220px] sm:h-[300px] lg:h-[360px] border-b border-[#E3E6E8]"
+                  />
+                  <div className="p-8 sm:p-10">
+                    <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.1em] text-[#64707D] mb-3">
+                      <span>{article.category}</span>
+                      <span aria-hidden="true">·</span>
+                      <span>{article.readTime}</span>
+                    </div>
+                    <TextReveal>
+                      <h2 className="text-[clamp(1.5rem,2.8vw,2.1rem)] font-bold text-[#101C2C] mb-4 max-w-[820px]">
+                        {article.title}
+                      </h2>
+                    </TextReveal>
+                    <p className="text-[17px] text-[#252D35] max-w-[760px] mb-8 font-medium">
+                      {article.summary}
+                    </p>
 
                   <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 border-t border-[#E3E6E8] pt-8">
                     <div className="lg:col-span-8 space-y-6">
@@ -136,6 +144,7 @@ export const InsightsPage: React.FC<InsightsPageProps> = ({ onNavigate }) => {
                         </a>
                       </div>
                     </div>
+                  </div>
                   </div>
                 </article>
               </RevealBlock>

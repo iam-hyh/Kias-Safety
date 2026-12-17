@@ -12,6 +12,7 @@ import {
 import { BlueprintVisual } from '../components/BlueprintVisual';
 import { ServiceImage } from '../components/ServiceImage';
 import { IndustryImage } from '../components/IndustryImage';
+import { InsightImage } from '../components/InsightImage';
 import { InspectionRequestForm } from '../components/InspectionRequestForm';
 import { RevealBlock, TextReveal, usePrefersReducedMotion } from '../components/Reveal';
 import heroInspectionImg from '../assets/images/kias_hero_inspection_1797417848139.jpg';
@@ -657,24 +658,27 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate, preselectedServi
                     e.preventDefault();
                     onNavigate('/insights', article.slug);
                   }}
-                  className="group w-full bg-white border border-[#E3E6E8] hover:border-[#101C2C] hover:-translate-y-1 hover:shadow-md hover:shadow-[#101C2C]/5 p-7 flex flex-col transition-all duration-200"
+                  className="group relative overflow-hidden w-full min-h-[340px] bg-[#101C2C] border border-[#1B2433] hover:border-[#F28C28]/70 hover:-translate-y-1 hover:shadow-lg hover:shadow-[#101C2C]/15 p-7 flex flex-col justify-end transition-all duration-200"
                 >
-                  <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.1em] text-[#64707D] mb-3.5">
-                    <span>{article.category}</span>
-                    <span aria-hidden="true">·</span>
-                    <span>{article.readTime}</span>
+                  <InsightImage slug={article.slug} mode="background" />
+                  <div className="relative z-10 flex flex-col flex-1">
+                    <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.1em] text-[#F28C28] mb-3.5">
+                      <span>{article.category}</span>
+                      <span aria-hidden="true">·</span>
+                      <span className="text-[#C9D0D7]">{article.readTime}</span>
+                    </div>
+                    <h3 className="text-[19px] font-bold text-white leading-snug mb-3 group-hover:text-[#FFA64D] transition-colors">
+                      {article.title}
+                    </h3>
+                    <p className="text-[15px] text-[#DCE1E6] mb-6">{article.summary}</p>
+                    <span className="mt-auto inline-flex items-center gap-1.5 font-bold text-sm text-white group-hover:text-[#F28C28] transition-colors">
+                      Read article{' '}
+                      <ArrowRight
+                        className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-1.5"
+                        aria-hidden="true"
+                      />
+                    </span>
                   </div>
-                  <h3 className="text-[19px] font-bold text-[#101C2C] leading-snug mb-3">
-                    {article.title}
-                  </h3>
-                  <p className="text-[15px] text-[#252D35] mb-5">{article.summary}</p>
-                  <span className="mt-auto inline-flex items-center gap-1.5 font-bold text-sm text-[#101C2C] group-hover:text-[#F28C28] transition-colors">
-                    Read article{' '}
-                    <ArrowRight
-                      className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-1.5"
-                      aria-hidden="true"
-                    />
-                  </span>
                 </a>
               </RevealBlock>
             ))}
