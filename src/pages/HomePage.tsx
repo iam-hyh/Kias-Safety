@@ -505,21 +505,12 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate, preselectedServi
                   className="py-4 flex flex-wrap justify-between items-center gap-3 font-semibold text-[#101C2C]"
                 >
                   <span>{cred.name}</span>
-                  <span className="text-xs font-bold text-[#64707D] tracking-[0.04em]">
-                    {cred.status}
+                  <span className="text-xs font-bold text-[#64707D] uppercase tracking-[0.06em]">
+                    {cred.tag}
                   </span>
                 </li>
               ))}
-              <li className="py-4 flex flex-wrap justify-between items-center gap-3 font-semibold text-[#101C2C]">
-                <span>Scope documents and validity dates</span>
-                <span className="text-xs font-bold text-[#64707D] tracking-[0.04em]">
-                  Available upon verification
-                </span>
-              </li>
             </ul>
-            <p className="text-sm text-[#64707D] mt-5">
-              Only confirmed credentials, scope, and validity dates are published.
-            </p>
           </div>
         </div>
       </section>
