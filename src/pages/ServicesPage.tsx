@@ -1,6 +1,6 @@
 import React from 'react';
 import { CONTACT_INFO, SERVICES, type PageRoute } from '../data/kiasData';
-import { BlueprintVisual } from '../components/BlueprintVisual';
+import { ServiceImage } from '../components/ServiceImage';
 
 interface ServicesPageProps {
   onNavigate: (path: PageRoute, hash?: string, servicePreselect?: string) => void;
@@ -116,10 +116,11 @@ export const ServicesPage: React.FC<ServicesPageProps> = ({ onNavigate }) => {
               <div
                 className={`lg:col-span-6 flex ${isImageFirstOnDesktop ? 'lg:order-1' : ''}`}
               >
-                <BlueprintVisual
-                  variant={service.visual}
+                <ServiceImage
+                  serviceId={service.id}
+                  visual={service.visual}
                   caption={`${service.index} · ${service.title}`}
-                  className="w-full min-h-[280px] lg:h-full"
+                  className="w-full min-h-[280px] aspect-[4/3] lg:aspect-auto lg:h-full border border-[#E3E6E8]"
                 />
               </div>
             </div>

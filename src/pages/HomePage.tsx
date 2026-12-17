@@ -10,6 +10,7 @@ import {
   type PageRoute,
 } from '../data/kiasData';
 import { BlueprintVisual } from '../components/BlueprintVisual';
+import { ServiceImage } from '../components/ServiceImage';
 import { InspectionRequestForm } from '../components/InspectionRequestForm';
 import heroInspectionImg from '../assets/images/kias_hero_inspection_1797417848139.jpg';
 
@@ -174,7 +175,12 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate, preselectedServi
                 }}
                 className="group flex flex-col bg-white border border-[#E3E6E8] hover:border-[#101C2C] transition-colors duration-200"
               >
-                <BlueprintVisual variant={service.visual} className="aspect-[16/10]" />
+                <ServiceImage
+                  serviceId={service.id}
+                  visual={service.visual}
+                  className="aspect-[16/10]"
+                  zoomOnHover
+                />
                 <div className="p-6 flex-1 flex flex-col">
                   <div className="text-[13px] font-bold text-[#F28C28] tabular-nums mb-2">
                     {service.index}
