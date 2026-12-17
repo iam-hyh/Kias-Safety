@@ -12,6 +12,7 @@
   --steel: #64707D;
   --steel-light: #A9B3BE;
   --border: #E3E6E8;
+  --ease-cinematic: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 @layer base {
@@ -66,6 +67,58 @@
 
 .tabular-nums {
   font-variant-numeric: tabular-nums;
+}
+
+@keyframes heroRise {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 22px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes heroFrameSettle {
+  from {
+    opacity: 0;
+    transform: scale(1.035);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.animate-hero-rise {
+  animation: heroRise 760ms var(--ease-cinematic) both;
+}
+
+.animate-hero-frame {
+  animation: heroFrameSettle 900ms var(--ease-cinematic) both;
+}
+
+.nav-link-line {
+  position: relative;
+}
+
+.nav-link-line::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -4px;
+  height: 2px;
+  background-color: var(--orange);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 180ms var(--ease-cinematic);
+}
+
+.nav-link-line:hover::after,
+.nav-link-line[aria-current="page"]::after {
+  transform: scaleX(1);
 }
 
 @media (prefers-reduced-motion: reduce) {

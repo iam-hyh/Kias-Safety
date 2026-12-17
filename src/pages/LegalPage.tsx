@@ -1,5 +1,6 @@
 import React from 'react';
 import { CONTACT_INFO, type PageRoute } from '../data/kiasData';
+import { RevealBlock } from '../components/Reveal';
 
 interface LegalPageProps {
   mode: 'privacy' | 'terms';
@@ -11,9 +12,12 @@ export const LegalPage: React.FC<LegalPageProps> = ({ mode, onNavigate }) => {
 
   return (
     <>
-      <section className="bg-[#101C2C] text-white pt-36 pb-16">
+      <section className="bg-[#101C2C] text-white pt-36 pb-16 overflow-hidden">
         <div className="max-w-[1200px] mx-auto px-6">
-          <p className="text-sm text-[#A9B3BE] mb-5">
+          <p
+            className="text-sm text-[#A9B3BE] mb-5 animate-hero-rise"
+            style={{ animationDelay: '30ms' }}
+          >
             <a
               href="/"
               onClick={(e) => {
@@ -26,14 +30,17 @@ export const LegalPage: React.FC<LegalPageProps> = ({ mode, onNavigate }) => {
             </a>{' '}
             / {isPrivacy ? 'Privacy Policy' : 'Terms of Service'}
           </p>
-          <h1 className="text-[clamp(2rem,4vw,3rem)] font-extrabold text-white">
+          <h1
+            className="text-[clamp(2rem,4vw,3rem)] font-extrabold text-white animate-hero-rise"
+            style={{ animationDelay: '100ms' }}
+          >
             {isPrivacy ? 'Privacy Policy' : 'Terms of Service'}
           </h1>
         </div>
       </section>
 
       <section className="py-16 bg-white">
-        <div className="max-w-[820px] mx-auto px-6 space-y-8 text-[16px] text-[#252D35]">
+        <RevealBlock className="max-w-[820px] mx-auto px-6 space-y-8 text-[16px] text-[#252D35]">
           {isPrivacy ? (
             <>
               <div>
@@ -102,7 +109,7 @@ export const LegalPage: React.FC<LegalPageProps> = ({ mode, onNavigate }) => {
               </div>
             </>
           )}
-        </div>
+        </RevealBlock>
       </section>
     </>
   );

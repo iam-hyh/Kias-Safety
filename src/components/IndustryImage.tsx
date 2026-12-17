@@ -35,12 +35,14 @@ interface IndustryImageProps {
   industryId: string;
   visual: VisualVariant;
   className?: string;
+  zoomOnHover?: boolean;
 }
 
 export const IndustryImage: React.FC<IndustryImageProps> = ({
   industryId,
   visual,
   className = '',
+  zoomOnHover = true,
 }) => {
   const [hasError, setHasError] = useState(false);
   const asset = INDUSTRY_IMAGE_MAP[industryId];
@@ -56,7 +58,9 @@ export const IndustryImage: React.FC<IndustryImageProps> = ({
         alt={asset.alt}
         referrerPolicy="no-referrer"
         onError={() => setHasError(true)}
-        className="w-full h-full object-cover object-center"
+        className={`w-full h-full object-cover object-center ${
+          zoomOnHover ? 'transition-transform duration-300 ease-out group-hover:scale-[1.03]' : ''
+        }`}
       />
       <div
         className="pointer-events-none absolute right-3 top-3 w-4 h-4 border-r-[1.5px] border-t-[1.5px] border-[#F28C28]/80"

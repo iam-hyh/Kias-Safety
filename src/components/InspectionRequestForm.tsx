@@ -169,7 +169,7 @@ export const InspectionRequestForm: React.FC<InspectionRequestFormProps> = ({
   if (submitted) {
     return (
       <div
-        className="bg-white p-8 sm:p-10 text-[#252D35] border border-[#E3E6E8]"
+        className="bg-white p-8 sm:p-10 text-[#252D35] border border-[#E3E6E8] animate-hero-rise"
         role="status"
         aria-live="polite"
       >
@@ -212,21 +212,21 @@ export const InspectionRequestForm: React.FC<InspectionRequestFormProps> = ({
             href={submitted.whatsappUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center justify-center gap-2 min-h-[48px] px-6 py-3 bg-[#F28C28] hover:bg-[#FFA64D] text-[#101C2C] font-bold text-sm transition-colors"
+            className="inline-flex items-center justify-center gap-2 min-h-[48px] px-6 py-3 bg-[#F28C28] hover:bg-[#FFA64D] text-[#101C2C] font-bold text-sm transition-all duration-150 hover:-translate-y-[1px] active:translate-y-0 active:scale-[0.98]"
           >
             <MessageCircle className="w-4 h-4" aria-hidden="true" />
             Send WhatsApp Message
           </a>
           <a
             href={submitted.mailtoHref}
-            className="inline-flex items-center justify-center min-h-[48px] px-5 py-3 border-2 border-[#E3E6E8] hover:border-[#101C2C] text-[#101C2C] font-bold text-sm transition-colors"
+            className="inline-flex items-center justify-center min-h-[48px] px-5 py-3 border-2 border-[#E3E6E8] hover:border-[#101C2C] text-[#101C2C] font-bold text-sm transition-all duration-150 hover:-translate-y-[1px] active:translate-y-0 active:scale-[0.98]"
           >
             Send via Email
           </a>
           <button
             type="button"
             onClick={resetForm}
-            className="inline-flex items-center justify-center min-h-[48px] px-5 py-3 border-2 border-[#101C2C] text-[#101C2C] font-bold text-sm hover:bg-[#101C2C] hover:text-white transition-colors cursor-pointer"
+            className="inline-flex items-center justify-center min-h-[48px] px-5 py-3 border-2 border-[#101C2C] text-[#101C2C] font-bold text-sm hover:bg-[#101C2C] hover:text-white transition-all duration-150 hover:-translate-y-[1px] active:translate-y-0 active:scale-[0.98] cursor-pointer"
           >
             New Request
           </button>
@@ -440,7 +440,7 @@ export const InspectionRequestForm: React.FC<InspectionRequestFormProps> = ({
       <div className="mt-6">
         <button
           type="submit"
-          className="inline-flex items-center justify-center min-h-[48px] px-6 py-3 bg-[#F28C28] hover:bg-[#FFA64D] text-[#101C2C] font-bold text-[15px] transition-colors cursor-pointer"
+          className="inline-flex items-center justify-center min-h-[48px] px-6 py-3 bg-[#F28C28] hover:bg-[#FFA64D] text-[#101C2C] font-bold text-[15px] transition-all duration-150 hover:-translate-y-[1px] active:translate-y-0 active:scale-[0.98] cursor-pointer"
         >
           Request an Inspection
         </button>
