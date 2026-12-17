@@ -71,21 +71,26 @@ export const Header: React.FC<HeaderProps> = ({ currentPath, onNavigate }) => {
       }`}
     >
       <div className="max-w-[1200px] mx-auto px-6 h-[72px] flex items-center justify-between gap-8">
-        {/* Zone 1: Single-line Brand Wordmark */}
+        {/* Zone 1: Brand Lockup */}
         <a
           href="/"
           onClick={(e) => handleLinkClick(e, '/')}
-          className="group flex items-center gap-3.5 text-white no-underline whitespace-nowrap shrink-0"
+          className="group flex items-center gap-3 sm:gap-3.5 text-white no-underline whitespace-nowrap shrink-0"
           aria-label="KIAS Safety Consultancy home"
         >
           <span
-            className="w-11 h-11 bg-[#111A26] rounded-[10px] flex items-center justify-center border border-white/12 shrink-0 transition-transform duration-200 group-hover:scale-[1.04] group-active:scale-95"
+            className="w-12 h-12 bg-[#131C28] rounded-[12px] flex items-center justify-center border border-white/20 shrink-0 transition-transform duration-200 group-hover:scale-[1.04] group-hover:-translate-y-[1px] group-active:scale-95"
             aria-hidden="true"
           >
             <KiasLogoMark className="w-8 h-8" />
           </span>
-          <span className="text-[21px] font-extrabold tracking-[0.01em] whitespace-nowrap shrink-0 transition-colors duration-150 group-hover:text-[#F28C28]">
-            KIAS
+          <span className="flex flex-col justify-center shrink-0">
+            <span className="text-[20px] font-extrabold leading-none tracking-[0.02em] text-white">
+              KIAS
+            </span>
+            <span className="mt-1.5 text-[9px] sm:text-[10px] font-extrabold leading-none tracking-[0.12em] sm:tracking-[0.15em] text-[#A2ADBA] uppercase whitespace-nowrap">
+              Safety Consultancy
+            </span>
           </span>
         </a>
 
